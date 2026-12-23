@@ -40,4 +40,16 @@ Without keys, development uses a **demo checkout** that grants credits instantly
 - Wire an email provider for password-reset links. They are currently logged to the server console (`src/app/actions/auth.ts`).
 - Replace the in-memory rate limiter with Redis/Upstash if you run more than one instance (`src/lib/rate-limit.ts`).
 - Replace the placeholder prices, claims, contact email and download links.
-# DragonAi
+
+## Testing
+
+The end-to-end suite (Playwright) builds the app in production mode into `.next-e2e/`, starts it on port 3100 with a brand-new temporary database, and drives Google Chrome through every main flow. It never touches `prisma/dev.db` or a running `npm run dev`.
+
+```bash
+npm run test:e2e      # 27 tests: public pages, auth, account lifecycle, mobile layout
+npm run test:report   # open the HTML report (screenshots and traces for failures)
+npm run check         # lint + type check + E2E, run this before every deploy
+```
+
+Requires Google Chrome installed (`google-chrome`); Playwright uses it instead of downloading its own browser.
+

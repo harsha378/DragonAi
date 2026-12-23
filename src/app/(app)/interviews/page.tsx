@@ -41,11 +41,11 @@ export default async function InterviewsPage({ searchParams }: { searchParams: P
           </div>
           <h2 className="mt-5 font-display text-lg font-semibold text-slate-900">{q ? "No matches" : "No interviews yet"}</h2>
           <p className="mt-2 max-w-sm text-sm text-slate-600">
-            {q ? `Nothing matches "${q}". Try another company or role.` : "Start a session from the desktop app and it will show up here with a full scorecard."}
+            {q ? `Nothing matches "${q}". Try another company or role.` : "Start a live session and every question and answer will be saved here."}
           </p>
           {!q && (
-            <Link href="/dashboard" className="btn-primary mt-6">
-              Download the app
+            <Link href="/live" className="btn-primary mt-6">
+              Start a live session
             </Link>
           )}
         </div>

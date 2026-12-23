@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { Metadata } from "next";
-import { ArrowRight, Check, Coins, FileText, Sparkles, Target, Trophy, Briefcase, ListVideo } from "lucide-react";
+import { ArrowRight, Check, Coins, FileText, Sparkles, Target, Trophy, Briefcase, ListVideo, Radio } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { DownloadButtons } from "@/components/DownloadButtons";
@@ -45,9 +45,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         title={<>Hey {firstName}, ready to race ahead?</>}
         subtitle="Here's how your interview prep is going."
         action={
-          <Link href="/buy" className="btn-primary">
-            <Coins size={16} /> Buy credits
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/buy" className="btn-ghost">
+              <Coins size={16} /> Buy credits
+            </Link>
+            <Link href="/live" className="btn-primary">
+              <Radio size={16} /> Start live session
+            </Link>
+          </div>
         }
       />
 

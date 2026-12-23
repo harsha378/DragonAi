@@ -48,7 +48,7 @@ export function CodeTyper() {
 
   return (
     <section id="code-typer" className="relative scroll-mt-20 py-28">
-      <div className="container-x grid items-center gap-14 lg:grid-cols-2">
+      <div className="container-x grid grid-cols-1 items-center gap-14 lg:grid-cols-2 [&>*]:min-w-0">
         <Reveal>
           <span className="eyebrow">
             <Keyboard size={13} /> Auto Code-Typer

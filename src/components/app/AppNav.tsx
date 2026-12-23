@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CreditCard, LayoutDashboard, ListVideo, UserRound } from "lucide-react";
+import { CreditCard, LayoutDashboard, ListVideo, UserRound, Radio } from "lucide-react";
 
 export const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/live", label: "Live session", icon: Radio },
   { href: "/interviews", label: "Interviews", icon: ListVideo },
   { href: "/buy", label: "Buy credits", icon: CreditCard },
   { href: "/profile", label: "Profile", icon: UserRound },
