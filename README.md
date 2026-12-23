@@ -1,36 +1,42 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Dragon AI
 
-## Getting Started
+Marketing site and web app for Dragon AI, a real-time interview co-pilot.
 
-First, run the development server:
+Built with Next.js 15 (App Router), Tailwind CSS, Framer Motion, Prisma and SQLite.
+
+## Getting started
 
 ```bash
+npm install            # also runs prisma generate
+cp .env.example .env   # then fill in values
+npm run db:migrate     # creates prisma/dev.db
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## What's included
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Area | Routes |
+| --- | --- |
+| Landing page | `/` |
+| Auth | `/signup`, `/login`, `/forgot-password`, `/reset-password` |
+| App (signed in) | `/dashboard`, `/interviews`, `/interviews/[id]`, `/buy`, `/profile` |
+| API | `/api/resume` (owner-only download), `/api/webhooks/razorpay` |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- **Auth:** email and password (bcrypt), database sessions in an httpOnly cookie, rate-limited login, sign-up and reset.
+- **Profile:** details, target role, job description, resume upload (PDF/DOCX, file signature checked, 5 MB), password change, account deletion.
+- **Interviews:** history with search, per-question scores, feedback and an AI summary. New users get one clearly labelled sample session.
+- **Credits:** new accounts start with 1 free credit. Packs are defined in `src/lib/plans.ts` and shared by the landing page and checkout.
 
-## Learn More
+## Payments
 
-To learn more about Next.js, take a look at the following resources:
+Set `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` to enable Razorpay Checkout. Payments are credited when the checkout callback's signature verifies. As a backup, add a webhook in the Razorpay dashboard pointing to `/api/webhooks/razorpay` (events `payment.captured` and `order.paid`), and set `RAZORPAY_WEBHOOK_SECRET`. Crediting is idempotent, so both paths can fire safely.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Without keys, development uses a **demo checkout** that grants credits instantly. Demo checkout is always disabled when `NODE_ENV=production`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Before going to production
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Switch Prisma to Postgres (`provider = "postgresql"` in `prisma/schema.prisma`, plus a hosted `DATABASE_URL`).
+- Move resume storage from `./uploads` to S3/R2 (`src/lib/uploads.ts`).
+- Wire an email provider for password-reset links. They are currently logged to the server console (`src/app/actions/auth.ts`).
+- Replace the in-memory rate limiter with Redis/Upstash if you run more than one instance (`src/lib/rate-limit.ts`).
+- Replace the placeholder prices, claims, contact email and download links.

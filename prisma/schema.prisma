@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id             String    @id @default(cuid())
+  email          String    @unique
+  passwordHash   String
+  name           String
+  phone          String?
+  targetRole     String?
+  experience     String?
+  jobDescription String?
+  resumeKey      String?
+  resumeName     String?
+  resumeUploadedAt DateTime?
+  credits        Int       @default(1)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  sessions       Session[]
+  payments       Payment[]
+  interviews     Interview[]
+  passwordResets PasswordReset[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model PasswordReset {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Payment {
+  id                String   @id @default(cuid())
+  userId            String
+  planId            String
+  credits           Int
+  amount            Int      // smallest currency unit (paise / cents)
+  currency          String
+  status            String   @default("created") // created | paid | failed
+  provider          String   // razorpay | demo
+  providerOrderId   String?  @unique
+  providerPaymentId String?
+  createdAt         DateTime @default(now())
+  paidAt            DateTime?
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model Interview {
+  id          String        @id @default(cuid())
+  userId      String
+  company     String?
+  role        String?
+  status      String        @default("completed") // live | completed
+  isSample    Boolean       @default(false)
+  startedAt   DateTime      @default(now())
+  durationSec Int           @default(0)
+  score       Int?
+  summary     String?
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  questions   InterviewQA[]
+
+  @@index([userId, startedAt])
+}
+
+model InterviewQA {
+  id          String    @id @default(cuid())
+  interviewId String
+  position    Int
+  question    String
+  answer      String
+  score       Int?
+  feedback    String?
+  interview   Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)
+
+  @@index([interviewId, position])
+}
