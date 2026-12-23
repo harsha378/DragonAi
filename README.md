@@ -40,3 +40,4 @@ Without keys, development uses a **demo checkout** that grants credits instantly
 - Wire an email provider for password-reset links. They are currently logged to the server console (`src/app/actions/auth.ts`).
 - Replace the in-memory rate limiter with Redis/Upstash if you run more than one instance (`src/lib/rate-limit.ts`).
 - Replace the placeholder prices, claims, contact email and download links.
+# DragonAi
