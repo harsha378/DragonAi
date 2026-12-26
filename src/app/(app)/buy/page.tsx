@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { Coins, Lock } from "lucide-react";
+import { Coins, Download, Lock } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { demoCheckoutAllowed } from "@/lib/payments";
+import { demoCheckoutAllowed, hasPurchased } from "@/lib/payments";
 import { getPlan } from "@/lib/plans";
 import { Checkout } from "@/components/app/Checkout";
 import { PageHeader, Panel, formatDate } from "@/components/app/ui";
@@ -16,21 +16,38 @@ const STATUS_STYLE: Record<string, string> = {
 };
 const STATUS_LABEL: Record<string, string> = { paid: "Paid", created: "Pending", failed: "Failed" };
 
-export default async function BuyPage() {
+export default async function BuyPage({ searchParams }: { searchParams: Promise<{ download?: string }> }) {
   const user = await requireUser();
+  const purchased = await hasPurchased(user.id);
+  const { download } = await searchParams;
   const payments = await db.payment.findMany({ where: { userId: user.id }, orderBy: { createdAt: "desc" }, take: 20 });
 
   return (
     <>
       <PageHeader
         title="Buy credits"
-        subtitle="One credit covers one interview session. No subscription, and nothing auto-renews."
+        subtitle="One credit covers one session of up to 3 hours. No subscription, and nothing auto-renews."
         action={
           <div className="flex items-center gap-2 rounded-xl border border-volt-400/25 bg-volt-400/10 px-4 py-2 text-sm text-volt-700">
             <Coins size={16} /> You have <strong className="font-semibold">{user.credits}</strong> credit{user.credits === 1 ? "" : "s"}
           </div>
         }
       />
+
+      {purchased ? (
+        <div className="mb-8 flex flex-col gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-sm text-emerald-800">
+            <strong>Your Windows app is ready.</strong> Install it, then sign in with this account to use your credits.
+          </p>
+          <a href="/api/download/windows" className="btn-primary !py-2">
+            <Download size={16} /> Download for Windows
+          </a>
+        </div>
+      ) : (
+        download === "locked" && (
+          <p className="mb-8 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">Buy any credit pack to unlock the Windows app download.</p>
+        )
+      )}
 
       <Checkout demoMode={demoCheckoutAllowed()} />
 

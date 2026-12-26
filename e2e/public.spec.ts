@@ -61,6 +61,12 @@ test.describe("Public pages", () => {
     }
   });
 
+  test("Windows app download asks anonymous visitors to sign in", async ({ request }) => {
+    const res = await request.get("/api/download/windows", { maxRedirects: 0 });
+    expect(res.status()).toBe(303);
+    expect(res.headers().location).toBe("/login?next=/download");
+  });
+
   test("resume API refuses anonymous access", async ({ request }) => {
     const res = await request.get("/api/resume", { maxRedirects: 0 });
     expect([302, 303, 307, 401, 403, 404]).toContain(res.status());

@@ -24,11 +24,24 @@ http
     req.on("data", (c) => (body += c));
     req.on("end", () => {
       const parsed = JSON.parse(body || "{}");
-      lastRequest = { url: req.url, headers: req.headers, body: parsed };
       const userText = (parsed.messages?.[0]?.content ?? [])
         .filter((b) => b.type === "text")
         .map((b) => b.text)
         .join(" ");
+      if (userText.includes("The other person just said")) lastRequest = { url: req.url, headers: req.headers, body: parsed };
+
+      // Structured (non-streaming) requests come from mock interviews.
+      const fields = parsed.output_config?.format?.schema?.properties;
+      if (fields) {
+        const n = /Ask question (\d+)/.exec(userText)?.[1];
+        const values = { question: `Practice question ${n}?`, score: 70, feedback: "Clear start. Add a result.", better_answer: "Mock stronger answer.", summary: "Mock summary: practise giving results." };
+        const text = JSON.stringify(Object.fromEntries(Object.keys(fields).map((k) => [k, values[k]])));
+        res.writeHead(200, { "Content-Type": "application/json" });
+        return res.end(
+          JSON.stringify({ id: "msg_mock", type: "message", role: "assistant", model: parsed.model, content: [{ type: "text", text }], stop_reason: "end_turn", stop_sequence: null, usage: { input_tokens: 10, output_tokens: 10 } }),
+        );
+      }
+
       const said = /"""([\s\S]*?)"""/.exec(userText)?.[1] ?? "your screen";
       const words = `In my last role I led this kind of work. Mock answer to: ${said.slice(0, 80)}`.split(" ");
 

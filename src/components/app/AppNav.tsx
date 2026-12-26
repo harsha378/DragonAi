@@ -2,11 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CreditCard, LayoutDashboard, ListVideo, UserRound, Radio } from "lucide-react";
+import { CreditCard, GraduationCap, LayoutDashboard, ListVideo, UserRound, Radio } from "lucide-react";
 
 export const NAV = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/live", label: "Live session", icon: Radio },
+  { href: "/mock", label: "Mock interview", icon: GraduationCap },
   { href: "/interviews", label: "Interviews", icon: ListVideo },
   { href: "/buy", label: "Buy credits", icon: CreditCard },
   { href: "/profile", label: "Profile", icon: UserRound },
@@ -40,7 +41,7 @@ export function MobileNav() {
   const pathname = usePathname();
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-900/[0.06] bg-white/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden">
-      <div className="grid grid-cols-4">
+      <div className="grid grid-cols-6">
         {NAV.map((n) => {
           const active = pathname === n.href || pathname.startsWith(`${n.href}/`);
           return (
@@ -51,7 +52,7 @@ export function MobileNav() {
               className={`flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium ${active ? "text-brand-700" : "text-slate-500"}`}
             >
               <n.icon size={20} />
-              {n.label.replace(" credits", "")}
+              {n.label.replace(/ (credits|session|interview)$/, "")}
             </Link>
           );
         })}

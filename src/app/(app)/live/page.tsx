@@ -4,6 +4,7 @@ import { CheckCircle2, Circle, Radio } from "lucide-react";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { aiConfigured } from "@/lib/ai";
+import { SESSION_MAX_MS } from "@/lib/session";
 import { PageHeader, Panel } from "@/components/app/ui";
 import { StartLiveForm } from "@/components/app/StartLiveForm";
 
@@ -11,7 +12,7 @@ export const metadata: Metadata = { title: "Live session · Dragon AI" };
 
 export default async function LivePage() {
   const user = await requireUser();
-  const active = await db.interview.findFirst({ where: { userId: user.id, status: "live" }, orderBy: { startedAt: "desc" } });
+  const active = await db.interview.findFirst({ where: { userId: user.id, status: "live", startedAt: { gt: new Date(Date.now() - SESSION_MAX_MS) } }, orderBy: { startedAt: "desc" } });
 
   const checks = [
     { ok: aiConfigured(), label: "AI answers are switched on", hint: "Add ANTHROPIC_API_KEY to .env and restart the server." },

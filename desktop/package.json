@@ -1,0 +1,25 @@
+{
+  "name": "dragon-ai-desktop",
+  "productName": "Dragon AI",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Dragon AI for Windows",
+  "author": "Dragon AI",
+  "main": "main.js",
+  "dragonUrl": "http://localhost:3001",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis --x64 --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "ai.dragon.desktop",
+    "files": ["main.js", "preload.js", "offline.html"],
+    "directories": { "output": "dist" },
+    "win": { "artifactName": "DragonAI-Setup.${ext}" },
+    "nsis": { "oneClick": true, "perMachine": false }
+  }
+}

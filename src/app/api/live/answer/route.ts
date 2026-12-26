@@ -4,12 +4,12 @@ import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { rateLimit } from "@/lib/rate-limit";
-import { aiConfigured, anthropic, ANSWER_MODEL, backgroundBlocks, SYSTEM_PROMPT } from "@/lib/ai";
+import { SESSION_MAX_MS } from "@/lib/session";
+import { aiConfigured, aiErrorMessage, anthropic, ANSWER_MODEL, backgroundBlocks, SYSTEM_PROMPT } from "@/lib/ai";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const SESSION_MAX_MS = 3 * 60 * 60 * 1000; // a credit covers up to 3 hours
 const MAX_IMAGE_BASE64 = 6_000_000; // ~4.5 MB JPEG
 
 const bodySchema = z.object({
@@ -44,7 +44,7 @@ export async function POST(req: Request) {
   }
 
   // Recent exchanges give follow-up questions context; they go after the cached background.
-  const recent = [...interview.questions].reverse();
+  const recent = interview.questions.filter((q) => q.answer).reverse();
   const recentText = recent.length
     ? `Earlier in this conversation:\n${recent.map((q) => `Q: ${q.question}\nMy answer: ${q.answer}`).join("\n\n")}\n\n`
     : "";
@@ -61,6 +61,18 @@ export async function POST(req: Request) {
   ];
   if (image) content.push({ type: "image", source: { type: "base64", media_type: "image/jpeg", data: image } });
   content.push({ type: "text", text: recentText + task });
+
+  // Save the question straight away, so it is kept even if the answer fails and the
+  // candidate's spoken reply can be attached to it while the suggestion is still streaming.
+  const last = await db.interviewQA.findFirst({ where: { interviewId }, orderBy: { position: "desc" } });
+  const saved = await db.interviewQA.create({
+    data: {
+      interviewId,
+      position: (last?.position ?? 0) + 1,
+      question: mode === "screen" ? `[Screen] ${question || "Explain what's on my screen"}` : mode === "chat" ? `[Note] ${question}` : question,
+      answer: "",
+    },
+  });
 
   const stream = anthropic().beta.messages.stream(
     {
@@ -91,30 +103,16 @@ export async function POST(req: Request) {
           answer += note;
           controller.enqueue(encoder.encode(note));
         }
-        if (answer.trim()) {
-          const last = await db.interviewQA.findFirst({ where: { interviewId }, orderBy: { position: "desc" } });
-          await db.interviewQA.create({
-            data: {
-              interviewId,
-              position: (last?.position ?? 0) + 1,
-              question: mode === "screen" ? `[Screen] ${question || "Explain what's on my screen"}` : mode === "chat" ? `[Note] ${question}` : question,
-              answer: answer.trim(),
-            },
-          });
-        }
+        await db.interviewQA.updateMany({ where: { id: saved.id }, data: { answer: answer.trim() } });
         controller.close();
       } catch (err) {
-        if (req.signal.aborted) return controller.close();
-        const msg =
-          err instanceof Anthropic.AuthenticationError
-            ? "The Anthropic API key is invalid. Check ANTHROPIC_API_KEY in .env."
-            : err instanceof Anthropic.RateLimitError
-              ? "Claude is rate-limited right now. Try again in a moment."
-              : err instanceof Anthropic.APIError
-                ? `Claude API error (${err.status ?? "network"}). Try again.`
-                : "Something went wrong while answering.";
+        if (req.signal.aborted || err instanceof Anthropic.APIUserAbortError) {
+          // Paused or closed mid-answer: the page keeps the question to ask again, so drop this copy.
+          await db.interviewQA.deleteMany({ where: { id: saved.id, spokenAnswer: null } });
+          return;
+        }
         console.error("[live/answer]", err);
-        controller.enqueue(encoder.encode(`\n\n⚠ ${msg}`));
+        controller.enqueue(encoder.encode(`\n\n⚠ ${aiErrorMessage(err)}`));
         controller.close();
       }
     },
@@ -124,6 +122,6 @@ export async function POST(req: Request) {
   });
 
   return new Response(body, {
-    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Accel-Buffering": "no" },
+    headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store", "X-Accel-Buffering": "no", "X-Question-Id": saved.id },
   });
 }

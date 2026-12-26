@@ -78,6 +78,12 @@ test("production build refuses demo checkout without Razorpay keys", async () =>
   await expect(page.getByText(/Payments are not configured yet/)).toBeVisible();
 });
 
+test("Windows app download stays locked until a purchase", async () => {
+  await page.goto("/api/download/windows");
+  await expect(page).toHaveURL(/\/buy\?download=locked/);
+  await expect(page.getByText("Buy any credit pack to unlock the Windows app download.")).toBeVisible();
+});
+
 test("password change validates input, then works", async () => {
   await page.goto("/profile");
   const fill = async (current: string, next: string, confirm: string) => {

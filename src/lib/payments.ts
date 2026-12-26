@@ -5,6 +5,9 @@ import { db } from "./db";
 
 export const razorpayConfigured = () => Boolean(process.env.RAZORPAY_KEY_ID && process.env.RAZORPAY_KEY_SECRET);
 
+/** True once the user has completed at least one purchase. */
+export const hasPurchased = async (userId: string) => Boolean(await db.payment.findFirst({ where: { userId, status: "paid" }, select: { id: true } }));
+
 /** Demo checkout grants credits without payment. Never allowed in production. */
 export const demoCheckoutAllowed = () => !razorpayConfigured() && process.env.NODE_ENV !== "production";
 

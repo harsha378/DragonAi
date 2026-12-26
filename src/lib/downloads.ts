@@ -25,10 +25,10 @@ export const PLATFORMS: Platform[] = [
   {
     id: "windows",
     name: "Windows",
-    requirements: ["Windows 10 (version 2004) or Windows 11", "x64 or ARM64", "4 GB RAM"],
-    stealth: "full",
-    stealthNote: "Hidden from all screen capture at the OS level. Older Windows 10 builds may show a black box instead.",
-    artifacts: [{ label: "Installer (.exe)", note: "x64 and ARM64", href: "#" }],
+    requirements: ["Windows 10 or Windows 11", "x64", "4 GB RAM"],
+    stealth: "partial",
+    stealthNote: "The answers window is visible if you share your entire screen. Share only a window or tab to keep it out of the share.",
+    artifacts: [{ label: "Installer (.exe)", note: "With any credit pack", href: "/api/download/windows" }],
   },
   {
     id: "macos",

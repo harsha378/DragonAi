@@ -75,7 +75,7 @@ model Interview {
   userId      String
   company     String?
   role        String?
-  status      String        @default("completed") // live | completed
+  status      String        @default("completed") // live | mock (practice in progress) | completed
   isSample    Boolean       @default(false)
   startedAt   DateTime      @default(now())
   durationSec Int           @default(0)
@@ -92,7 +92,8 @@ model InterviewQA {
   interviewId String
   position    Int
   question    String
-  answer      String
+  answer      String    // Dragon's suggestion (live) or the student's own answer (mock)
+  spokenAnswer String?  // what the candidate actually said (live)
   score       Int?
   feedback    String?
   interview   Interview @relation(fields: [interviewId], references: [id], onDelete: Cascade)

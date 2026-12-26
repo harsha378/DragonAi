@@ -133,7 +133,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           {/* Download */}
           <Panel title="Get the desktop app">
             <p className="text-sm leading-relaxed text-slate-600">
-              The app listens to your interview audio on-device and shows answers in a stealth overlay built to stay out of your screen share.
+              The Windows app hears any meeting on your PC and keeps answers in a small window on top. It unlocks when you buy a credit pack.
             </p>
             <DownloadButtons size="sm" className="mt-5" />
             <p className="mt-3 text-xs text-slate-500">

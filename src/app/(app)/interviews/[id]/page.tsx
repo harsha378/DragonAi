@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import type { Metadata } from "next";
 import { ArrowLeft, Clock, Lightbulb, MessageSquareQuote, Trash2 } from "lucide-react";
 import { requireUser } from "@/lib/auth";
@@ -19,6 +19,9 @@ export default async function InterviewDetailPage({ params }: { params: Promise<
     include: { questions: { orderBy: { position: "asc" } } },
   });
   if (!iv) notFound();
+  if (iv.status === "mock") redirect(`/mock/${iv.id}`);
+  // Only mock interviews are scored, so scores mean these are the student's own answers.
+  const isMock = !iv.isSample && iv.questions.some((q) => q.score != null);
 
   const tone = scoreTone(iv.score);
   const scored = iv.questions.filter((q) => q.score != null);
@@ -79,17 +82,30 @@ export default async function InterviewDetailPage({ params }: { params: Promise<
                 <ScoreBadge score={q.score} />
               </div>
 
+              {q.spokenAnswer && (
+                <div className="mt-4 rounded-xl border border-slate-900/10 bg-slate-900/[0.02] p-4">
+                  <div className="mb-2 text-[11px] font-medium uppercase tracking-wider text-slate-600">What you said</div>
+                  <p className="text-sm leading-relaxed text-slate-700">{q.spokenAnswer}</p>
+                </div>
+              )}
+
               <div className="mt-4 rounded-xl border border-brand-500/15 bg-brand-500/[0.04] p-4">
                 <div className="mb-2 flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-brand-600/80">
-                  <DragonMark className="h-3.5 w-3.5" /> Dragon&apos;s answer
+                  {isMock ? (
+                    "Your answer"
+                  ) : (
+                    <>
+                      <DragonMark className="h-3.5 w-3.5" /> Dragon&apos;s answer
+                    </>
+                  )}
                 </div>
-                <p className="text-sm leading-relaxed text-slate-700">{q.answer}</p>
+                <p className="text-sm leading-relaxed text-slate-700">{q.answer || "No suggestion was saved for this question."}</p>
               </div>
 
               {q.feedback && (
                 <div className="mt-3 flex items-start gap-2 text-sm text-slate-600">
                   <Lightbulb size={15} className="mt-0.5 shrink-0 text-volt-600" />
-                  {q.feedback}
+                  <span className="whitespace-pre-wrap">{q.feedback}</span>
                 </div>
               )}
             </article>
