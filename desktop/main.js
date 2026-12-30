@@ -41,8 +41,11 @@ function setUpPermissions() {
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 1200,
-    height: 820,
+    width: 900,
+    height: 640,
+    minWidth: 360,
+    minHeight: 400,
+    resizable: true,
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
@@ -52,6 +55,8 @@ function createWindow() {
       backgroundThrottling: false, // keep answering while the meeting is in front
     },
   });
+  // Never captured by screen sharing or recordings: only the person at this PC sees Dragon, toggle included.
+  mainWindow.setContentProtection(true);
   const wc = mainWindow.webContents;
 
   wc.setWindowOpenHandler(({ url, frameName }) => {
@@ -66,6 +71,7 @@ function createWindow() {
   });
   wc.on("did-create-window", (win) => {
     panelWindow = win;
+    win.setContentProtection(true);
     win.setAlwaysOnTop(true, "screen-saver"); // stay above full-screen meetings
     win.on("closed", () => (panelWindow = null));
   });

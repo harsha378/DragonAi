@@ -16,7 +16,7 @@ export default async function LivePage() {
 
   const checks = [
     { ok: aiConfigured(), label: "AI answers are switched on", hint: "Add ANTHROPIC_API_KEY to .env and restart the server." },
-    { ok: Boolean(process.env.DEEPGRAM_API_KEY), label: "Fast transcription (Deepgram)", hint: "Optional. Without it, Chrome's built-in speech recognition is used (microphone only)." },
+    { ok: Boolean(process.env.OPENAI_API_KEY), label: "Fast transcription (OpenAI)", hint: "Optional. Without it, Chrome's built-in speech recognition is used (microphone only)." },
     { ok: Boolean(user.resumeKey?.endsWith(".pdf")), label: "Resume uploaded as PDF", hint: "Answers use your real projects and numbers.", href: "/profile" },
     { ok: Boolean(user.jobDescription?.trim()), label: "Job description added", hint: "Answers match what the team is hiring for.", href: "/profile" },
   ];

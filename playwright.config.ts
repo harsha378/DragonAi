@@ -21,7 +21,7 @@ const testEnv = {
   ANTHROPIC_API_KEY: "test-key",
   ANTHROPIC_AUTH_TOKEN: "",
   ANTHROPIC_BASE_URL: `http://localhost:${MOCK_AI_PORT}`,
-  DEEPGRAM_API_KEY: "",
+  OPENAI_API_KEY: "",
 };
 
 export default defineConfig({

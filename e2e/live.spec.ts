@@ -82,33 +82,33 @@ test("Alt+H hides and shows the answers", async () => {
   await expect(page.getByText(/Mock answer to/).first()).toBeVisible();
 });
 
-test("speech-to-text falls back to the browser without a Deepgram key", async () => {
+test("speech-to-text falls back to the browser without a OpenAI key", async () => {
   const res = await page.request.get("/api/live/stt-token");
   expect(await res.json()).toEqual({ provider: "browser" });
 });
 
-test("meeting audio explains that it needs Deepgram", async () => {
+test("meeting audio explains that it needs OpenAI", async () => {
   await page.goto(sessionUrl);
   await page.getByRole("radio", { name: "Meeting audio" }).click();
   await page.getByRole("button", { name: "Start listening" }).click();
-  await expect(page.getByText(/Listening to a meeting needs Deepgram/)).toBeVisible();
+  await expect(page.getByText(/Listening to a meeting needs OpenAI/)).toBeVisible();
 });
 
 test("a question heard in any meeting app is answered in the floating panel", async ({ browser }) => {
-  // Stand-ins for Chrome's share picker and Deepgram; the audio is a silent generated track.
+  // Stand-ins for Chrome's share picker and OpenAI; the audio is a silent generated track.
   const context = await browser.newContext({ storageState: await page.context().storageState() });
   const p = await context.newPage();
-  await p.route("**/api/live/stt-token", (r) => r.fulfill({ json: { provider: "deepgram", token: "test-token" } }));
+  await p.route("**/api/live/stt-token", (r) => r.fulfill({ json: { provider: "openai", token: "test-token" } }));
   let sockets = 0;
-  await p.routeWebSocket(/api\.deepgram\.com/, (ws) => {
+  await p.routeWebSocket(/api\.openai\.com/, (ws) => {
     // The meeting connects first, then the candidate's own microphone.
     const mine = ++sockets === 2;
     let sent = false;
     ws.onMessage((m) => {
       // Reply only once real recorded audio arrives.
-      if (sent || typeof m === "string") return;
+      if (sent || typeof m !== "string" || !m.includes("input_audio_buffer.append")) return;
       sent = true;
-      const say = (transcript: string) => ws.send(JSON.stringify({ type: "Results", is_final: true, speech_final: true, channel: { alternatives: [{ transcript }] } }));
+      const say = (transcript: string) => ws.send(JSON.stringify({ type: "conversation.item.input_audio_transcription.completed", item_id: `i${Math.random()}`, transcript }));
       if (!mine) return say("Why do you want this job?");
       setTimeout(() => say("I enjoy solving payment problems."), 1000);
       setTimeout(() => say("And I like your team."), 1300);

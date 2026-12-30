@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Flag, Loader2, Mic, Square, Volume2 } from "lucide-react";
-import { fetchStt, needsDeepgram, openMicrophone, pausedKey, startBrowserSpeech, startDeepgramSpeech, store, type Speech } from "@/lib/speech-client";
+import { fetchStt, needsSpeechKey, openMicrophone, pausedKey, startBrowserSpeech, startOpenAISpeech, store, type Speech } from "@/lib/speech-client";
 import { PausedNotice, SharingPauseBar } from "@/components/app/SharingPause";
 
 type Question = { id: string; position: number; question: string };
@@ -149,7 +149,7 @@ export function MockInterview({ interviewId, total }: { interviewId: string; tot
     try {
       const info = await fetchStt();
       if (info.error) throw new Error(info.error);
-      const problem = needsDeepgram(info, "mic");
+      const problem = needsSpeechKey(info, "mic");
       if (problem) throw new Error(problem);
       if (mine !== attempt.current) return;
       if (info.provider === "browser") speechRef.current = startBrowserSpeech(handlers);
@@ -157,7 +157,7 @@ export function MockInterview({ interviewId, total }: { interviewId: string; tot
         const mic = await openMicrophone();
         if (mine !== attempt.current) return mic.getTracks().forEach((t) => t.stop());
         micRef.current = mic;
-        speechRef.current = startDeepgramSpeech(mic, info.token!, handlers);
+        speechRef.current = startOpenAISpeech(mic, info.token!, handlers);
       }
       setRecording(true);
     } catch (e) {

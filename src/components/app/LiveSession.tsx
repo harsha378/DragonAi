@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { fetchStt, inDesktopApp, needsDeepgram, openMicrophone, pausedKey, startBrowserSpeech, startDeepgramSpeech, store, type Speech } from "@/lib/speech-client";
+import { fetchStt, inDesktopApp, needsSpeechKey, openMicrophone, pausedKey, startBrowserSpeech, startOpenAISpeech, store, type Speech } from "@/lib/speech-client";
 import { PausedNotice, SharingPauseBar } from "@/components/app/SharingPause";
 import { Camera, Eye, EyeOff, Loader2, Mic, MonitorUp, PauseCircle, PictureInPicture2, Send, Sparkles, Square, Zap } from "lucide-react";
 
@@ -49,7 +49,7 @@ export function LiveSession({
   const [paused, setPaused] = useState<boolean | null>(null);
   const [source, setSource] = useState<Source>("mic");
   const [listening, setListening] = useState(false);
-  const [engine, setEngine] = useState<"deepgram" | "browser" | null>(null);
+  const [engine, setEngine] = useState<"openai" | "browser" | null>(null);
   const [lines, setLines] = useState<string[]>([]);
   const [interim, setInterim] = useState("");
   const [pending, setPending] = useState("");
@@ -223,7 +223,7 @@ export function LiveSession({
       let info = await fetchStt();
       if (cancelled()) return;
       if (info.error) throw new Error(info.error);
-      const problem = needsDeepgram(info, source);
+      const problem = needsSpeechKey(info, source);
       if (problem) throw new Error(problem);
 
       if (info.provider === "browser") {
@@ -256,10 +256,10 @@ export function LiveSession({
       // If the user stops sharing from Chrome's own bar, stop listening too.
       streamRef.current.getTracks().forEach((t) => t.addEventListener("ended", () => listeningRef.current && stop()));
 
-      speechRef.current = startDeepgramSpeech(audio, info.token!, handlers);
+      speechRef.current = startOpenAISpeech(audio, info.token!, handlers);
       listeningRef.current = true;
       setListening(true);
-      setEngine("deepgram");
+      setEngine("openai");
 
       if (source !== "meeting" || !saveMine) return;
       // A missing microphone must not stop Dragon from hearing the meeting.
@@ -270,7 +270,7 @@ export function LiveSession({
         const mine = await fetchStt();
         if (cancelled()) return;
         if (!mine.token) throw new Error();
-        mySpeechRef.current = startDeepgramSpeech(mic, mine.token, { onFinal: onMyWords, onInterim: () => {}, onError: () => setSavingMine(false) });
+        mySpeechRef.current = startOpenAISpeech(mic, mine.token, { onFinal: onMyWords, onInterim: () => {}, onError: () => setSavingMine(false) });
         setSavingMine(true);
       } catch {
         if (cancelled()) return;
@@ -505,7 +505,7 @@ export function LiveSession({
         <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
           <span className="inline-flex items-center gap-1.5">
             <span className={`h-2 w-2 rounded-full ${listening ? "animate-pulse bg-emerald-500" : "bg-slate-300"}`} />
-            {listening ? `Listening${engine === "browser" ? " (Chrome speech)" : " (Deepgram)"}` : "Not listening"}
+            {listening ? `Listening${engine === "browser" ? " (Chrome speech)" : " (OpenAI)"}` : "Not listening"}
           </span>
           {timeLeft !== null && <span className={timeLeft < 10 * 60_000 ? "font-semibold text-red-600" : ""}>{formatLeft(timeLeft)}</span>}
           <label className="inline-flex cursor-pointer items-center gap-2">
@@ -590,7 +590,7 @@ export function LiveSession({
               role="switch"
               aria-checked={Boolean(panel)}
               onClick={togglePanel}
-              title="Keeps answers on top of your meeting. Visible to others if you share your entire screen."
+              title={inDesktopApp() ? "Keeps answers on top of your meeting. Hidden from screen sharing." : "Keeps answers on top of your meeting. Visible to others if you share your entire screen."}
               className="btn-ghost !px-3 !py-1.5 text-xs"
             >
               <PictureInPicture2 size={14} /> Floating answers

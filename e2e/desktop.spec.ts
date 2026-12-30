@@ -19,13 +19,13 @@ test("desktop app hears the PC's sound and answers in its floating window", asyn
     const context = app.context();
     // Its own network address, so this sign-up does not use up the limit shared by the other tests.
     await context.setExtraHTTPHeaders({ "x-forwarded-for": "10.0.0.2" });
-    await context.route("**/api/live/stt-token", (r) => r.fulfill({ json: { provider: "deepgram", token: "test-token" } }));
-    await context.routeWebSocket(/api\.deepgram\.com/, (ws) => {
+    await context.route("**/api/live/stt-token", (r) => r.fulfill({ json: { provider: "openai", token: "test-token" } }));
+    await context.routeWebSocket(/api\.openai\.com/, (ws) => {
       let sent = false;
       ws.onMessage((m) => {
-        if (sent || typeof m === "string") return;
+        if (sent || typeof m !== "string" || !m.includes("input_audio_buffer.append")) return;
         sent = true;
-        ws.send(JSON.stringify({ type: "Results", is_final: true, speech_final: true, channel: { alternatives: [{ transcript: "What are your main strengths?" }] } }));
+        ws.send(JSON.stringify({ type: "conversation.item.input_audio_transcription.completed", item_id: "i1", transcript: "What are your main strengths?" }));
       });
     });
 
@@ -54,7 +54,7 @@ test("desktop app hears the PC's sound and answers in its floating window", asyn
     await expect.poll(() => app.windows().length).toBe(1);
     await pause.click();
     await expect.poll(() => app.windows().length).toBe(2);
-    await expect(page.getByText("Listening (Deepgram)")).toBeVisible();
+    await expect(page.getByText("Listening (OpenAI)")).toBeVisible();
 
     const toggle = page.getByRole("switch", { name: "Floating answers" });
     await toggle.click();

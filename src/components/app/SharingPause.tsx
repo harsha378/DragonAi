@@ -20,8 +20,8 @@ export function SharingPauseBar({ paused, onToggle }: { paused: boolean; onToggl
         className="inline-flex shrink-0 items-center justify-center gap-3 rounded-xl border border-slate-900/10 bg-white px-4 py-2.5 text-sm font-semibold text-slate-900 shadow-sm"
       >
         Pause for Sharing
-        <span aria-hidden className={`inline-flex h-5 w-9 items-center rounded-full p-0.5 transition ${paused ? "justify-end bg-amber-500" : "justify-start bg-slate-300"}`}>
-          <span className="h-4 w-4 rounded-full bg-white" />
+        <span aria-hidden className={`inline-flex h-6 w-11 items-center rounded-full p-0.5 transition ${paused ? "justify-end bg-amber-500" : "justify-start bg-slate-300"}`}>
+          <span className="h-5 w-5 rounded-full bg-white shadow-sm" />
         </span>
       </button>
     </div>
