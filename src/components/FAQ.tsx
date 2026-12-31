@@ -53,8 +53,8 @@ export function FAQ() {
           </h2>
           <p className="section-sub">
             Can&apos;t find what you need? Write to{" "}
-            <a href="mailto:hello@dragonai.app" className="text-brand-700 underline-offset-4 hover:underline">
-              hello@dragonai.app
+            <a href="mailto:hello@dragonai.in" className="text-brand-700 underline-offset-4 hover:underline">
+              hello@dragonai.in
             </a>
             . We usually reply within a couple of hours.
           </p>

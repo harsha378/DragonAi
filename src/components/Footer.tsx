@@ -30,8 +30,8 @@ export function Footer() {
             The real-time interview co-pilot that helps you walk in prepared and walk out with an offer.
           </p>
           <p className="mt-6 text-sm text-slate-500">
-            <a href="mailto:hello@dragonai.app" className="hover:text-brand-700">
-              hello@dragonai.app
+            <a href="mailto:hello@dragonai.in" className="hover:text-brand-700">
+              hello@dragonai.in
             </a>
           </p>
         </div>

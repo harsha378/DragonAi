@@ -7,6 +7,8 @@ const sora = Sora({ variable: "--font-sora", subsets: ["latin"], weight: ["400",
 const mono = JetBrains_Mono({ variable: "--font-mono", subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://www.dragonai.in"),
+  alternates: { canonical: "/" },
   title: "Dragon AI — Race ahead in every interview",
   description:
     "Dragon AI is your real-time interview co-pilot. Live transcription, resume-grounded answers in under a second, and an overlay that stays invisible on screen share.",
@@ -15,6 +17,8 @@ export const metadata: Metadata = {
     title: "Dragon AI — Your real-time interview co-pilot",
     description: "Sub-second, resume-grounded answers in an overlay only you can see.",
     type: "website",
+    url: "/",
+    siteName: "Dragon AI",
   },
 };
 
