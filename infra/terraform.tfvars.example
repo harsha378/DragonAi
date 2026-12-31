@@ -1,0 +1,5 @@
+# Copy to terraform.tfvars (git-ignored) and fill in.
+ssh_public_key    = "ssh-ed25519 AAAA... you@laptop"
+ssh_allowed_cidrs = ["YOUR.PUBLIC.IP.ADDR/32"]
+# bundle_id       = "micro_3_0"   # upgrade to small_3_0 / medium_3_0 as you grow
+# manage_dns      = false

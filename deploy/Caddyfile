@@ -1,0 +1,12 @@
+# Automatic HTTPS (Let's Encrypt) for both names.
+{$DOMAIN} {
+	redir https://www.{$DOMAIN}{uri} permanent
+}
+
+www.{$DOMAIN} {
+	encode zstd gzip
+	# Live answers stream: don't buffer them.
+	reverse_proxy app:3000 {
+		flush_interval -1
+	}
+}

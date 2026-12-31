@@ -1,0 +1,44 @@
+#!/bin/bash
+# First-boot setup: swap, Docker, backup tooling. The app itself is shipped by deploy/deploy.sh.
+set -euxo pipefail
+exec > >(tee /var/log/dragonai-bootstrap.log) 2>&1
+
+# Swap (Next.js builds need more than 1 GB)
+if [ ! -f /swapfile ]; then
+  fallocate -l ${swap_gb}G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+  echo '/swapfile none swap sw 0 0' >> /etc/fstab
+fi
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -y
+apt-get install -y ca-certificates curl sqlite3 unzip fail2ban unattended-upgrades
+
+# AWS CLI v2 (arm/x86 aware)
+ARCH=$(uname -m)
+curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-$ARCH.zip" -o /tmp/awscli.zip
+unzip -q /tmp/awscli.zip -d /tmp && /tmp/aws/install
+
+# Docker + compose plugin
+curl -fsSL https://get.docker.com | sh
+usermod -aG docker ubuntu
+
+# App directories (owned by the deploy user)
+install -d -o ubuntu -g ubuntu /opt/dragonai /opt/dragonai/data /opt/dragonai/installer
+
+# Credentials for the backup job (write-only to one bucket)
+install -d -m 700 /root/.aws
+cat > /root/.aws/credentials <<CREDS
+[default]
+aws_access_key_id = ${aws_key_id}
+aws_secret_access_key = ${aws_secret}
+region = ${region}
+CREDS
+chmod 600 /root/.aws/credentials
+
+# Nightly backup at 02:30 (script arrives with the first deploy)
+cat > /etc/cron.d/dragonai-backup <<CRON
+30 2 * * * root [ -x /opt/dragonai/deploy/backup.sh ] && BUCKET=${bucket} /opt/dragonai/deploy/backup.sh >> /var/log/dragonai-backup.log 2>&1
+CRON
+
+systemctl enable --now fail2ban unattended-upgrades
+echo "bootstrap complete"
