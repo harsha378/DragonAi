@@ -26,7 +26,7 @@ export function ConceptVideo() {
                 poster="/concept-poster.jpg"
                 aria-label="Dragon AI concept video"
               >
-                <source src="/api/media/concept" type="video/mp4" />
+                <source src="/api/media/concept?v=2" type="video/mp4" />
               </video>
             </div>
           </Reveal>
