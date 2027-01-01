@@ -25,18 +25,11 @@ test.describe("Public pages", () => {
     await expect(page.getByText(/\$\d+/).first()).toBeVisible();
   });
 
-  test("download page lists all three platforms", async ({ page }) => {
+  test("download page lists Windows and macOS", async ({ page }) => {
     await page.goto("/download");
-    for (const os of ["Windows", "macOS", "Linux"]) {
+    for (const os of ["Windows", "macOS"]) {
       await expect(page.getByRole("heading", { name: new RegExp(os) }).first()).toBeVisible();
     }
-  });
-
-  test("download page detects Linux when run on Linux", async ({ page }) => {
-    test.skip(process.platform !== "linux", "Only meaningful on a Linux test machine");
-    await page.goto("/download");
-    await expect(page.getByText(/Linux/).first()).toBeVisible();
-    await expect(page.getByText(/detected|your system|you're on/i).first()).toBeVisible();
   });
 
   test("security headers are sent", async ({ request }) => {

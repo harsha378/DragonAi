@@ -1,8 +1,8 @@
-export type PlatformId = "windows" | "macos" | "linux";
+export type PlatformId = "windows" | "macos";
 
 export type Artifact = {
   label: string;
-  /** Who this build is for, e.g. "Ubuntu, Debian, Mint". */
+  /** Who this build is for, e.g. "M1 and newer". */
   note: string;
   href: string;
   /** Shell command to install, shown with a copy button. */
@@ -41,39 +41,6 @@ export const PLATFORMS: Platform[] = [
       { label: "Intel (.dmg)", note: "Intel Macs", href: "#" },
     ],
   },
-  {
-    id: "linux",
-    name: "Linux",
-    requirements: [
-      "Ubuntu 22.04+, Debian 12+, Fedora 38+ or similar",
-      "x64 or ARM64",
-      "PipeWire or PulseAudio for audio capture",
-      "Wayland recommended (GNOME 42+ or KDE Plasma 5.27+)",
-    ],
-    stealth: "partial",
-    stealthNote:
-      "Linux has no OS-level way to hide a window from screen capture. On Wayland the overlay stays out of window and tab shares; full-screen shares and X11 can capture it. Share a single window, or use phone companion mode.",
-    artifacts: [
-      {
-        label: "AppImage",
-        note: "Any distro, no install",
-        href: "#",
-        install: `chmod +x DragonAI-${APP_VERSION}-x86_64.AppImage && ./DragonAI-${APP_VERSION}-x86_64.AppImage`,
-      },
-      {
-        label: ".deb",
-        note: "Ubuntu, Debian, Mint, Pop!_OS",
-        href: "#",
-        install: `sudo apt install ./dragon-ai_${APP_VERSION}_amd64.deb`,
-      },
-      {
-        label: ".rpm",
-        note: "Fedora, RHEL, openSUSE",
-        href: "#",
-        install: `sudo dnf install ./dragon-ai-${APP_VERSION}.x86_64.rpm`,
-      },
-    ],
-  },
 ];
 
 export const getPlatform = (id: PlatformId) => PLATFORMS.find((p) => p.id === id)!;
@@ -86,6 +53,5 @@ export function detectPlatform(): PlatformId | null {
   if (/android|iphone|ipad|ipod/.test(ua)) return null;
   if (ua.includes("win")) return "windows";
   if (ua.includes("mac")) return "macos";
-  if (ua.includes("linux") || ua.includes("x11") || ua.includes("cros")) return "linux";
   return null;
 }

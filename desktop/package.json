@@ -6,7 +6,7 @@
   "description": "Dragon AI for Windows",
   "author": "Dragon AI",
   "main": "main.js",
-  "dragonUrl": "http://localhost:3001",
+  "dragonUrl": "https://www.dragonai.in",
   "scripts": {
     "start": "electron .",
     "dist": "electron-builder --win nsis --x64 --publish never"

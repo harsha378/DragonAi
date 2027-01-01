@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: "Dragon AI — Race ahead in every interview",
   description:
     "Dragon AI is your real-time interview co-pilot. Live transcription, resume-grounded answers in under a second, and an overlay that stays invisible on screen share.",
-  icons: { icon: "/icon.svg" },
+  icons: { icon: "/icon.png" },
   openGraph: {
     title: "Dragon AI — Your real-time interview co-pilot",
     description: "Sub-second, resume-grounded answers in an overlay only you can see.",

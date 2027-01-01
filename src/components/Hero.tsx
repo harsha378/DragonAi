@@ -56,7 +56,7 @@ export function Hero() {
 
         <motion.p {...fade(0.4)} className="mt-5 flex items-center justify-center gap-2 text-xs text-slate-500">
           <ShieldCheck size={14} className="text-brand-600" />
-          First interview free · No credit card · Windows, macOS & Linux
+          First interview free · No credit card · Windows & macOS
         </motion.p>
 
         <motion.div

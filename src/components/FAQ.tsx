@@ -8,7 +8,7 @@ import { Reveal } from "./Reveal";
 const FAQS = [
   {
     q: "Will the interviewer see Dragon on my screen share?",
-    a: "On Windows and macOS, no. The overlay is excluded from screen capture at the operating-system level, so it never appears in Zoom, Google Meet or Microsoft Teams shares or recordings. On older Windows builds, stealth support may be limited. On Linux, see the Linux question below. The app checks your setup and warns you before your session.",
+    a: "On Windows and macOS, no. The overlay is excluded from screen capture at the operating-system level, so it never appears in Zoom, Google Meet or Microsoft Teams shares or recordings. On older Windows builds, stealth support may be limited. The app checks your setup and warns you before your session.",
   },
   {
     q: "How fast are the answers?",
@@ -32,11 +32,7 @@ const FAQS = [
   },
   {
     q: "Which platforms does the desktop app support?",
-    a: "Windows 10 (2004+) and Windows 11, macOS 12 Monterey and later on Apple Silicon and Intel, and Linux (Ubuntu 22.04+, Debian 12+, Fedora 38+ and similar) on x64 and ARM64. Linux builds ship as AppImage, .deb and .rpm.",
-  },
-  {
-    q: "How does stealth mode work on Linux?",
-    a: "Linux has no OS-level way to hide a window from screen capture, so we're upfront about it. On a Wayland session (GNOME 42+ or KDE Plasma 5.27+), share a specific window or browser tab and the overlay stays out of the share. A full-screen share, or any share on X11, can capture it. In those cases, use phone companion mode to keep answers off your monitor entirely.",
+    a: "Windows 10 (2004+) and Windows 11, and macOS 12 Monterey and later on Apple Silicon and Intel.",
   },
 ];
 

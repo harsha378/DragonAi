@@ -10,7 +10,6 @@ const ROWS: { label: string; dragon: Cell; others: Cell }[] = [
   { label: "Invisible on screen share", dragon: true, others: true },
   { label: "Reads shared screens and diagrams", dragon: true, others: "partial" },
   { label: "Auto Code-Typer", dragon: true, others: "partial" },
-  { label: "Native Linux app", dragon: true, others: false },
   { label: "Phone companion mode", dragon: true, others: false },
   { label: "AI mock interview arena", dragon: true, others: false },
   { label: "Post-interview scorecard", dragon: true, others: false },

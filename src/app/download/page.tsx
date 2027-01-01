@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Check, Download, EyeOff, Info, Smartphone } from "lucide-react";
+import { Check, Download, EyeOff, Info } from "lucide-react";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 import { OsIcon } from "@/components/OsIcon";
@@ -9,7 +9,7 @@ import { APP_VERSION, PLATFORMS } from "@/lib/downloads";
 
 export const metadata: Metadata = {
   title: "Download · Dragon AI",
-  description: "Download Dragon AI for Windows, macOS and Linux (AppImage, .deb, .rpm).",
+  description: "Download Dragon AI for Windows and macOS.",
 };
 
 export default function DownloadPage() {
@@ -29,12 +29,12 @@ export default function DownloadPage() {
               Dragon AI for <span className="text-gradient">every desktop</span>.
             </h1>
             <p className="mx-auto mt-5 max-w-xl text-lg text-slate-600">
-              Native apps for Windows, macOS and Linux. Sign in with the same account on any of them, and your credits follow you.
+              Native apps for Windows and macOS. Sign in with the same account on any of them, and your credits follow you.
             </p>
             <DetectedPlatformBadge />
           </div>
 
-          <div className="mt-16 grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="mx-auto mt-16 grid max-w-4xl grid-cols-1 gap-6 md:grid-cols-2">
             {PLATFORMS.map((p) => (
               <section key={p.id} id={p.id} className="card flex scroll-mt-28 flex-col p-7 target:border-brand-500/50 target:shadow-glow">
                 <div className="flex items-center gap-3">
@@ -90,44 +90,9 @@ export default function DownloadPage() {
               </section>
             ))}
           </div>
-
-          {/* Linux screen-sharing guidance */}
-          <section className="card mx-auto mt-16 max-w-4xl p-7 sm:p-9">
-            <div className="flex items-center gap-3">
-              <OsIcon os="linux" size={22} className="text-brand-700" />
-              <h2 className="font-display text-xl font-semibold text-slate-900">Interviewing on Linux? Read this first.</h2>
-            </div>
-            <div className="mt-6 grid gap-6 md:grid-cols-3">
-              <Tip n={1} title="Use a Wayland session">
-                GNOME 42+ and KDE Plasma 5.27+ route screen sharing through PipeWire. Only what you pick gets shared.
-              </Tip>
-              <Tip n={2} title="Share a window, not the screen">
-                When Meet, Zoom or Teams asks what to share, choose the specific window or browser tab. The overlay stays out of the share.
-              </Tip>
-              <Tip n={3} title="Need full-screen share?">
-                <span className="inline-flex items-center gap-1">
-                  <Smartphone size={13} className="text-brand-600" /> Turn on phone companion mode
-                </span>{" "}
-                and keep answers off your monitor entirely.
-              </Tip>
-            </div>
-            <p className="mt-6 text-xs text-slate-500">
-              On X11, any app can capture the whole display, so we recommend phone companion mode there. Audio is always captured locally via PipeWire or PulseAudio.
-            </p>
-          </section>
         </div>
       </main>
       <Footer />
     </>
-  );
-}
-
-function Tip({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
-  return (
-    <div>
-      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-500/15 text-xs font-bold text-brand-700">{n}</span>
-      <h3 className="mt-3 font-medium text-slate-900">{title}</h3>
-      <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{children}</p>
-    </div>
   );
 }
