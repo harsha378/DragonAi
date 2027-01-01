@@ -2,6 +2,7 @@ import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/components/Hero";
 import { StatsBar } from "@/components/StatsBar";
 import { HowItWorks } from "@/components/HowItWorks";
+import { ConceptVideo } from "@/components/ConceptVideo";
 import { Features } from "@/components/Features";
 import { CodeTyper } from "@/components/CodeTyper";
 import { Comparison } from "@/components/Comparison";
@@ -18,6 +19,7 @@ export default function Home() {
         <Hero />
         <StatsBar />
         <HowItWorks />
+        <ConceptVideo />
         <Features />
         <CodeTyper />
         <Comparison />

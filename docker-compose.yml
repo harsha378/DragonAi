@@ -9,6 +9,7 @@ services:
     environment:
       DATABASE_URL: file:/data/prod.db
       DESKTOP_INSTALLER_PATH: /installer/DragonAI-Setup.exe
+      CONCEPT_VIDEO_PATH: /data/media/concept.mp4
     volumes:
       - ./data:/data
       - ./data/uploads:/app/uploads
