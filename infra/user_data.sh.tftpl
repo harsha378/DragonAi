@@ -1,5 +1,7 @@
 #!/bin/bash
 # First-boot setup: swap, Docker, backup tooling. The app itself is shipped by deploy/deploy.sh.
+# Lightsail may run this under sh; re-run under bash.
+[ -n "$BASH_VERSION" ] || exec bash "$0" "$@"
 set -euxo pipefail
 exec > >(tee /var/log/dragonai-bootstrap.log) 2>&1
 

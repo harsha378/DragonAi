@@ -47,6 +47,7 @@ next-env.d.ts
 /prisma/*.db-journal
 /uploads
 !.env.example
+!.env.production.example
 
 # Playwright E2E
 /.next-e2e/

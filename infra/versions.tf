@@ -9,7 +9,7 @@ terraform {
   }
 
   # Optional: keep state in S3 once you have a bucket for it (state contains the backup IAM key).
-  # backend "s3" { bucket = "..." key = "dragonai/terraform.tfstate" region = "ap-south-1" }
+  # backend "s3" { bucket = "..." key = "dragonai/terraform.tfstate" region = "us-east-1" }
 }
 
 provider "aws" {

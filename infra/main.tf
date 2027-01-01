@@ -85,7 +85,7 @@ resource "aws_lightsail_instance" "app" {
     region     = var.region
     aws_key_id = aws_iam_access_key.backup.id
     aws_secret = aws_iam_access_key.backup.secret
-    swap_gb    = var.bundle_id == "nano_3_0" || var.bundle_id == "micro_3_0" ? 2 : 1
+    swap_gb    = var.bundle_id == "nano_3_1" || var.bundle_id == "micro_3_1" ? 2 : 1
   })
 
   lifecycle {

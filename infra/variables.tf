@@ -1,5 +1,5 @@
 variable "region" {
-  description = "AWS region. ap-south-1 (Mumbai) is closest to Indian users."
+  description = "AWS region. ap-south-1 (Mumbai) is the only region with full access under this account's region policy."
   type        = string
   default     = "ap-south-1"
 }
@@ -11,9 +11,9 @@ variable "domain" {
 }
 
 variable "bundle_id" {
-  description = "Lightsail plan: nano_3_0 (512MB), micro_3_0 (1GB, ~$7), small_3_0 (2GB, ~$12), medium_3_0 (4GB, ~$24)."
+  description = "Lightsail plan: nano_3_1 (512MB), micro_3_1 (1GB, ~$7), small_3_1 (2GB, ~$12), medium_3_1 (4GB, ~$24)."
   type        = string
-  default     = "micro_3_0"
+  default     = "micro_3_1"
 }
 
 variable "ssh_public_key" {
